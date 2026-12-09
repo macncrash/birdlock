@@ -2,7 +2,7 @@
 name = "birdlock"
 version = "0.1.0"
 edition = "2021"
-description = "Username and email account search across WhatsMyName and Sherlock site lists"
+description = "Username and email account search, plus a Maigret dossier, with no crate dependencies"
 license = "MIT"
 authors = ["macncrash"]
 publish = false

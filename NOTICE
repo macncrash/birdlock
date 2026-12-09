@@ -19,3 +19,13 @@ data/email-data.json
   Copyright Lucas Antoniaci and contributors.
   https://github.com/p1ngul1n0/blackbird
   This file is data, not part of the MIT-licensed Rust program.
+
+The dossier checker and reports follow Maigret.
+  Maigret, MIT.
+  Copyright (c) 2020-2026 Soxoj
+  https://github.com/soxoj/maigret
+
+The profile extractor follows socid-extractor.
+  socid-extractor, MIT.
+  Copyright (c) 2019-2026 Soxoj
+  https://github.com/soxoj/socid-extractor

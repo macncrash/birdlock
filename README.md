@@ -2,7 +2,7 @@
 
 Find a username or an email address across the social, coding, gaming, and mail sites that [Sherlock](https://github.com/sherlock-project/sherlock) and [Blackbird](https://github.com/p1ngul1n0/blackbird) already know.
 
-One Rust binary. No crate dependencies. Requests go out through the `curl` on your machine, and TLS certificates are checked.
+One Rust binary. No crate dependencies. Requests go out through the `curl` on your machine, and TLS certificates are checked. A case directory keeps the notes, the hits, and a markdown report together.
 
 ```text
 $ birdlock --site Asciinema user blue
@@ -35,9 +35,18 @@ birdlock --filter 'cat=coding' user ada
 birdlock --permute user jane doe
 birdlock email ada@example.com
 birdlock --json out.json --csv out.csv user blue
+birdlock case new jane --subject "Jane Doe"
+birdlock --site GitHub user jane
+birdlock page
+birdlock report
+birdlock doctor
+birdlock dossier octocat
+birdlock --site GitHub --html octocat.html dossier octocat
+birdlock dossier update
+birdlock web 5000
 ```
 
-Found accounts print to stdout. The tally prints to stderr. NSFW sites stay out of a search unless you pass `--nsfw` or name that site with `--site`.
+Found accounts print to stdout. The tally prints to stderr. NSFW sites stay out of a search unless you pass `--nsfw` or name that site with `--site`. With a case open, the same search appends its tally and the rows worth keeping.
 
 `user{?}name` tries the username with `_`, `-`, and `.`. `--permute` builds the separator combinations of two or more names. `--permute-all` also keeps each name on its own.
 
@@ -55,8 +64,56 @@ Found accounts print to stdout. The tally prints to stderr. NSFW sites stay out 
 | `--print-all` | Show every result, not only hits. |
 | `--verbose`, `-v` | Add the HTTP status, which lists matched, and email metadata. |
 | `--wmn PATH` `--sherlock PATH` `--email-list PATH` | Use a different site list. |
+| `--case NAME` | Record this run into that case. |
+| `--subject TEXT` | Subject stored by `case new`. Defaults to the case name. |
+| `--out PATH` | Where `report` writes. Default is `report.md` inside the case. |
+| `--limit N` | How many saved URLs `page` fetches when you do not pass a URL. Default 1. |
 
 `birdlock --help` prints the same flags.
+
+## A case
+
+```bash
+birdlock case new jane --subject "Jane Doe"
+birdlock case note checked the public github profile
+birdlock case show
+birdlock case list
+birdlock case use jane
+```
+
+`case new` creates `cases/<name>/` and selects it. `case use` selects an existing case. `case show` prints the subject, the notes, the accounts that were found, and the pages already fetched. `case note` appends a line. `case list` lists cases. The selected case is `cases/.current`, or the name in `BIRDLOCK_CASE`, or the one you pass with `--case`. `BIRDLOCK_CASES` moves the whole directory somewhere else.
+
+A search with a case open appends one summary line, plus a line for each found account, dispute, block page, error, and unknown. Misses and illegal names stay inside the summary counts. Running the search again appends another summary, so the file is a history.
+
+`page` with no URL fetches the next found URL that has not been fetched yet. Pass a URL to fetch that page. Either way it fetches that one page and stores the title, a short description, a few names from the page headers, and up to 40 links.
+
+`report` writes `cases/<name>/report.md`. Found accounts are listed under the search. Disputes, block pages, errors, and unknowns are collected once, under "Needs another look".
+
+`doctor` checks that curl runs, that the site lists load, that an open case can be read, and that `https://example.com` answers. It then prints what is wrong and what to try. When a case is open, those checks are appended to it. Doctor only reads.
+
+Case directories are listed in `.gitignore`.
+
+## Dossier
+
+`dossier` searches the Maigret site list: rank, tags, engines, and the per-site claim checks. The default is the top 500 sites. `--all-sites` checks the whole list. `--tags photo,dating` and `--exclude-tags` filter it. `--id` selects a non-username identifier such as `steam_id`.
+
+Claimed pages are parsed for names, images, and other ids. New usernames are searched too, up to 32 further identities. `--no-parse` and `--no-recurse` turn those off.
+
+```bash
+birdlock --top 100 --html report.html --csv report.csv dossier ada
+birdlock --cookies cookies.txt dossier ada
+birdlock --ai dossier ada
+```
+
+`--ai` needs `OPENAI_API_KEY`. `OPENAI_MODEL` and `OPENAI_BASE_URL` override the model and the API root. The key is sent as a bearer token and is not printed.
+
+Reports are HTML, PDF, text, CSV, JSON, Markdown, an SVG graph, and an XMind 8 workbook. With a case open, claimed rows and unknowns are appended to it.
+
+`dossier update` downloads a fresh database into `~/.birdlock/maigret-data.json` after checking its SHA-256. Until that file exists, `dossier` uses `data/maigret.json` or a Maigret checkout next to this repo. `--maigret PATH` picks a file directly.
+
+`web` binds `127.0.0.1` only. Open the printed URL, enter a username, and download the same reports.
+
+The database is Maigret's, written by Soxoj and contributors. Forty of its 272 profile schemes are not ported, including Hacker News, Google Scholar, Medium, Twitch, Dribbble, and Replit. A claimed page on one of those sites is still listed. Fields are not extracted from it. Sites that require a browser TLS fingerprint are requested with ordinary curl, so some of them answer with a block page.
 
 ## How a hit is decided
 
